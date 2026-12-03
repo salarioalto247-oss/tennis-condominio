@@ -19,9 +19,23 @@
       background-color: #fff;
       padding: 15px 20px;
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .header-admin-row {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .container {
       max-width: 900px;
@@ -112,24 +126,59 @@
     .btn-blue:hover {
       background-color: #2b6cb0 !important;
     }
+    .btn-teal {
+      background-color: #0d9488 !important;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .btn-teal:hover {
+      background-color: #0f766e !important;
+    }
+    .btn-slate {
+      background-color: #475569 !important;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .btn-slate:hover {
+      background-color: #334155 !important;
+    }
   </style>
 </head>
 <body>
 
   <!-- Header con info utente in alto a destra -->
   <header>
-    <h2 style="margin: 0;">🎾 Intercondominio Salario Alto - Prenotazione Campo Tennis</h2>
-    <div>
-      <span id="logged-user-display" style="margin-right: 15px; font-weight: bold;"></span>
-      
-      <!-- Pulsante Pannello Admin (Visibile solo se isAdmin === true) -->
-      <button id="admin-toggle-btn" class="btn-blue" onclick="toggleAdminPanel()" style="display: none; margin-right: 10px;">Pannello Admin</button>
-      
-      <!-- Cambia PIN (Giallo/Ocra originale) -->
-      <button id="change-pin-btn" class="btn-yellow" onclick="cambiaMioPin()" style="margin-right: 10px; display: inline-block;">Cambia PIN</button>
-      
-      <!-- Cambia Utente (Rosso) -->
-      <button id="logout-btn" class="btn-red" onclick="logoutUser()" style="display: inline-block;">Cambia Utente</button>
+    <div class="header-top">
+      <h2 style="margin: 0;">🎾 Intercondominio Salario Alto - Prenotazione Campo Tennis</h2>
+      <div>
+        <span id="logged-user-display" style="margin-right: 15px; font-weight: bold;"></span>
+        
+        <!-- Pulsante Pannello Admin (Visibile solo se isAdmin === true) -->
+        <button id="admin-toggle-btn" class="btn-blue" onclick="toggleAdminPanel()" style="display: none; margin-right: 10px;">Pannello Admin</button>
+        
+        <!-- Cambia PIN (Giallo/Ocra originale) -->
+        <button id="change-pin-btn" class="btn-yellow" onclick="cambiaMioPin()" style="margin-right: 10px; display: inline-block;">Cambia PIN</button>
+        
+        <!-- Cambia Utente (Rosso) -->
+        <button id="logout-btn" class="btn-red" onclick="logoutUser()" style="display: inline-block;">Cambia Utente</button>
+      </div>
+    </div>
+
+    <!-- Riga secondaria sotto Pannello Admin con link rapidi a import-utenti.html e storage.html -->
+    <div id="admin-extra-actions" class="header-admin-row" style="display: none;">
+      <span style="font-size: 12px; color: #64748b; font-weight: bold;">Strumenti Admin:</span>
+      <button type="button" class="btn-teal" onclick="window.location.href='/import-utenti.html'">Importa Utenti</button>
+      <button type="button" class="btn-slate" onclick="window.location.href='/storage.html'">Gestione Spazio DB</button>
     </div>
   </header>
 
@@ -498,6 +547,7 @@
       const loggedDisplay = document.getElementById('logged-user-display');
       const logoutBtn = document.getElementById('logout-btn');
       const adminToggleBtn = document.getElementById('admin-toggle-btn');
+      const adminExtraRow = document.getElementById('admin-extra-actions');
 
       if (loggedDisplay) loggedDisplay.textContent = `Utente: ${currentUser.cognome} ${currentUser.isAdmin ? '(Admin)' : ''}`;
       if (logoutBtn) logoutBtn.style.display = 'inline-block';
@@ -505,8 +555,10 @@
       if (adminToggleBtn) {
         if (currentUser.isAdmin) {
           adminToggleBtn.style.display = 'inline-block';
+          if (adminExtraRow) adminExtraRow.style.display = 'flex';
         } else {
           adminToggleBtn.style.display = 'none';
+          if (adminExtraRow) adminExtraRow.style.display = 'none';
           const adminPanel = document.getElementById('admin-gestion-panel');
           if (adminPanel) adminPanel.style.display = 'none';
         }
@@ -518,6 +570,8 @@
       localStorage.removeItem('tennis_pin');
       currentUser = null;
       prenotazioniPrecedenti = {};
+      const adminExtraRow = document.getElementById('admin-extra-actions');
+      if (adminExtraRow) adminExtraRow.style.display = 'none';
       const adminPanel = document.getElementById('admin-gestion-panel');
       if (adminPanel) adminPanel.style.display = 'none';
       mostraModaleLogin();
