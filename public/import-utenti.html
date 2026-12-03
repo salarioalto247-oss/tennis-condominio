@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Importazione Utenti - Tennis Via Suvereto 247</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f6f8;
+      color: #1f2937;
+      margin: 0;
+      padding: 24px;
+    }
+    .card {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.5rem;
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+    .row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .row .field {
+      flex: 1;
+      min-width: 160px;
+    }
+    input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 160px;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
+    .checkbox-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+    }
+    .checkbox-line label {
+      margin: 0;
+      font-weight: 500;
+    }
+    button {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #15803d;
+    }
+    button:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    .meta {
+      font-size: 0.88rem;
+      color: #475569;
+      margin-top: 6px;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+      white-space: pre-wrap;
+    }
+    .result.ok {
+      display: block;
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+    .result.err {
+      display: block;
+      background: #fee2e2;
+      color: #7f1d1d;
+      border: 1px solid #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Importazione Utenti da File (.txt)</h1>
+    <p class="meta">Carica un file di testo con un cognome per riga (oppure verifica/modifica l'elenco prima dell'invio).</p>
+
+    <div class="field">
+      <label for="fileInput">File di testo (.txt)</label>
+      <input type="file" id="fileInput" accept=".txt,text/plain" />
+    </div>
+
+    <div class="field">
+      <label for="cognomiArea">Cognomi rilevati (uno per riga)</label>
+      <textarea id="cognomiArea" placeholder="Rossi&#10;Bianchi&#10;Verdi"></textarea>
+      <div class="meta" id="counterInfo">Cognomi pronti: 0</div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="defaultPin">PIN predefinito</label>
+        <input type="text" id="defaultPin" value="1234" />
+      </div>
+      <div class="field">
+        <label for="annoQuota">Anno quota (opzionale)</label>
+        <input type="text" id="annoQuota" value="2026" />
+      </div>
+    </div>
+
+    <div class="checkbox-line">
+      <input type="checkbox" id="skipExisting" checked />
+      <label for="skipExisting">Salta i cognomi già presenti nella tabella utenti</label>
+    </div>
+
+    <div class="checkbox-line">
+      <input type="checkbox" id="attivoDefault" checked />
+      <label for="attivoDefault">Imposta nuovi utenti come attivi (<code>attivo = true</code>)</label>
+    </div>
+
+    <button id="importBtn" type="button">Importa Utenti su Supabase</button>
+
+    <div id="resultBox" class="result"></div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const cognomiArea = document.getElementById('cognomiArea');
+    const counterInfo = document.getElementById('counterInfo');
+    const importBtn = document.getElementById('importBtn');
+    const resultBox = document.getElementById('resultBox');
+
+    function parseCognomi() {
+      return cognomiArea.value
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+    }
+
+    function updateCounter() {
+      const list = parseCognomi();
+      counterInfo.textContent = `Cognomi pronti: ${list.length}`;
+    }
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        cognomiArea.value = String(ev.target.result || '');
+        updateCounter();
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    cognomiArea.addEventListener('input', updateCounter);
+
+    importBtn.addEventListener('click', async () => {
+      const cognomi = parseCognomi();
+      if (cognomi.length === 0) {
+        resultBox.className = 'result err';
+        resultBox.textContent = 'Inserisci o carica almeno un cognome prima di importare.';
+        return;
+      }
+
+      importBtn.disabled = true;
+      resultBox.className = 'result';
+      resultBox.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/import-utenti', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            cognomi,
+            pin: document.getElementById('defaultPin').value.trim() || '1234',
+            anno_quota: document.getElementById('annoQuota').value.trim() || null,
+            skipExisting: document.getElementById('skipExisting').checked,
+            attivo: document.getElementById('attivoDefault').checked,
+            quota_pagata: false
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Errore sconosciuto');
+        }
+
+        let msg = `${data.message}\nInseriti: ${data.insertedCount} | Saltati (già presenti): ${data.skippedCount}`;
+        if (data.skipped && data.skipped.length > 0) {
+          msg += `\nGià presenti: ${data.skipped.join(', ')}`;
+        }
+        resultBox.className = 'result ok';
+        resultBox.textContent = msg;
+      } catch (err) {
+        resultBox.className = 'result err';
+        resultBox.textContent = 'Errore: ' + err.message;
+      } finally {
+        importBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
