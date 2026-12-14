@@ -20,12 +20,10 @@ export default async function handler(req, res) {
     'Content-Type': 'application/json'
   };
 
-  const chiaveAvviso = 'avviso_globale_condominio';
-
   try {
     if (req.method === 'GET') {
       const response = await fetch(
-        `${supabaseUrl}/rest/v1/impostazioni?chiave=eq.${encodeURIComponent(chiaveAvviso)}&select=valore`,
+        `${supabaseUrl}/rest/v1/avviso_globale?id=eq.1&select=attivo,testo`,
         {
           headers: {
             apikey: supabaseKey,
@@ -43,12 +41,9 @@ export default async function handler(req, res) {
         return res.status(200).json({ attivo: false, testo: '' });
       }
 
-      const raw = rows[0].valore;
-      const parsed = typeof raw === 'string' ? JSON.parse(raw || '{}') : (raw || {});
-
       return res.status(200).json({
-        attivo: Boolean(parsed.attivo),
-        testo: typeof parsed.testo === 'string' ? parsed.testo : ''
+        attivo: Boolean(rows[0].attivo),
+        testo: typeof rows[0].testo === 'string' ? rows[0].testo : ''
       });
     }
 
@@ -56,10 +51,9 @@ export default async function handler(req, res) {
       const body = req.body || {};
       const attivo = Boolean(body.attivo);
       const testo = typeof body.testo === 'string' ? body.testo.trim() : '';
-      const payloadValore = { attivo, testo };
 
       const upsertRes = await fetch(
-        `${supabaseUrl}/rest/v1/impostazioni?on_conflict=chiave`,
+        `${supabaseUrl}/rest/v1/avviso_globale?on_conflict=id`,
         {
           method: 'POST',
           headers: {
@@ -68,8 +62,10 @@ export default async function handler(req, res) {
           },
           body: JSON.stringify([
             {
-              chiave: chiaveAvviso,
-              valore: payloadValore
+              id: 1,
+              attivo,
+              testo,
+              aggiornato_il: new Date().toISOString()
             }
           ])
         }
