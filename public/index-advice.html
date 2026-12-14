@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avviso</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: transparent;
+      min-height: 100vh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    body.visible {
+      display: flex;
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .box {
+      background: #ffffff;
+      max-width: 440px;
+      width: 100%;
+      border-radius: 8px;
+      padding: 22px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      border-top: 5px solid #0284c7;
+    }
+    h3 {
+      margin: 0 0 12px 0;
+      color: #0f172a;
+      font-size: 1.15rem;
+    }
+    p {
+      margin: 0 0 20px 0;
+      color: #334155;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .actions {
+      text-align: right;
+    }
+    button {
+      padding: 8px 16px;
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="box" id="adviceBox">
+    <h3>Avviso</h3>
+    <p id="adviceText"></p>
+    <div class="actions">
+      <button type="button" id="closeAdviceBtn">Ho capito</button>
+    </div>
+  </div>
+
+  <script>
+    (async function () {
+      const textEl = document.getElementById('adviceText');
+      const closeBtn = document.getElementById('closeAdviceBtn');
+
+      function chiudiFrame() {
+        document.body.classList.remove('visible');
+        try {
+          if (window.frameElement) {
+            window.frameElement.style.display = 'none';
+          }
+        } catch (e) {}
+      }
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', chiudiFrame);
+      }
+
+      try {
+        const res = await fetch('/api/advice', { cache: 'no-store' });
+        if (!res.ok) {
+          chiudiFrame();
+          return;
+        }
+        const data = await res.json();
+        if (!data || !data.attivo || !data.testo || !data.testo.trim()) {
+          chiudiFrame();
+          return;
+        }
+
+        textEl.textContent = data.testo.trim();
+        document.body.classList.add('visible');
+        try {
+          if (window.frameElement) {
+            window.frameElement.style.display = 'block';
+          }
+        } catch (e) {}
+      } catch (e) {
+        chiudiFrame();
+      }
+    })();
+  </script>
+</body>
+</html>
