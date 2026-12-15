@@ -68,8 +68,17 @@
     (async function () {
       const textEl = document.getElementById('adviceText');
       const closeBtn = document.getElementById('closeAdviceBtn');
+      let storageKey = '';
+
+      function segnaVisto() {
+        if (!storageKey) return;
+        try {
+          sessionStorage.setItem(storageKey, '1');
+        } catch (e) {}
+      }
 
       function chiudiFrame() {
+        segnaVisto();
         document.body.classList.remove('visible');
         try {
           if (window.frameElement) {
@@ -94,7 +103,19 @@
           return;
         }
 
-        textEl.textContent = data.testo.trim();
+        const testoPulito = data.testo.trim();
+        const chiave = btoa(unescape(encodeURIComponent(testoPulito))).slice(0, 32);
+        storageKey = 'global_advice_shown_' + chiave;
+
+        try {
+          if (sessionStorage.getItem(storageKey) === '1') {
+            chiudiFrame();
+            return;
+          }
+        } catch (e) {}
+
+        segnaVisto();
+        textEl.textContent = testoPulito;
         document.body.classList.add('visible');
         try {
           if (window.frameElement) {
