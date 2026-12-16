@@ -80,6 +80,7 @@
     .modal-content button:hover, .admin-btn:hover {
       background: #0051a2;
     }
+/* AUTOCOMPLETAMENTO DISATTIVATO PER SICUREZZA
     #suggerimenti-list {
       list-style: none;
       padding: 0;
@@ -93,6 +94,7 @@
       display: none;
       z-index: 1001;
     }
+*/
     .btn-red {
       background-color: #e53e3e !important;
       color: white;
@@ -190,7 +192,7 @@
       
       <label style="font-size: 14px; font-weight: bold;">Cognome:</label>
       <input type="text" id="login-cognome" placeholder="Es. Rossi, Admin..." oninput="filtraSuggerimenti(this.value)" autocomplete="off">
-      <ul id="suggerimenti-list"></ul>
+      <!-- <ul id="suggerimenti-list"></ul> -->
 
       <label style="font-size: 14px; font-weight: bold;">PIN:</label>
       <input type="password" id="login-pin" placeholder="PIN" onkeydown="if(event.key === 'Enter') handleLogin()">
@@ -399,6 +401,7 @@
     }
 
     function filtraSuggerimenti(testoDigitato) {
+/* AUTOCOMPLETAMENTO DISATTIVATO PER SICUREZZA
       const listaEl = document.getElementById('suggerimenti-list');
       if (!listaEl) return;
       listaEl.innerHTML = '';
@@ -407,7 +410,6 @@
         listaEl.style.display = 'none';
         return;
       }
-
       const query = testoDigitato.toLowerCase();
       const filtrati = listaUtentiCache.filter(u => u.cognome.toLowerCase().startsWith(query));
 
@@ -434,6 +436,7 @@
       } else {
         listaEl.style.display = 'none';
       }
+*/
     }
 
     function mostraModaleLogin() {
